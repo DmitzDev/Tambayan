@@ -1,0 +1,84 @@
+/* ==========================================================================
+   TAMBAYAN DESIGN TOKENS — STRICT 4-COLOR PALETTE
+   1. Terracotta Coral (Primary Brand)
+   2. Petrol Teal (Secondary Accent)
+   3. Neutral Canvas & Surface
+   4. Ink & Hairline Borders
+   ========================================================================== */
+
+:root {
+  /* 1. Primary Brand — Terracotta Coral */
+  --coral: #FC7847;
+  --coral-hover: #E35D2B;
+  --coral-tint: rgba(252, 120, 71, 0.12);
+  --coral-ring: rgba(252, 120, 71, 0.25);
+
+  /* 2. Secondary Accent — Petrol Teal */
+  --teal: #15616C;
+  --teal-hover: #0E4850;
+  --teal-tint: rgba(21, 97, 108, 0.1);
+  --teal-ink: #15616C;
+
+  /* 3. Neutral Canvas & Surfaces (Light) */
+  --canvas: #F6F4F0;
+  --surface: #FFFFFF;
+  --surface-subtle: #EDEAE4;
+  --surface-overlay: rgba(255, 255, 255, 0.94);
+
+  /* 4. Ink & Hairline Borders (Light) */
+  --ink: #1A1B1E;
+  --ink-secondary: #4E525A;
+  --ink-muted: #6E737D;
+  --ink-on-accent: #FFFFFF;
+  --border: #E5E2DC;
+  --border-strong: #D4D0C8;
+
+  /* Typography */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Crisp Elevation */
+  --shadow-xs: 0 1px 2px rgba(26, 27, 30, 0.05);
+  --shadow-sm: 0 2px 6px rgba(26, 27, 30, 0.06);
+  --shadow-md: 0 8px 24px rgba(26, 27, 30, 0.1);
+
+  /* Layout */
+  --navbar-height: 60px;
+  --max-width: 1260px;
+}
+
+[data-theme='dark'] {
+  --coral-tint: rgba(252, 120, 71, 0.16);
+  --teal-tint: rgba(75, 179, 194, 0.16);
+  --teal-ink: #5BC4D4;
+
+  --canvas: #111315;
+  --surface: #181B1F;
+  --surface-subtle: #20242A;
+  --surface-overlay: rgba(24, 27, 31, 0.94);
+
+  --ink: #ECEEF2;
+  --ink-secondary: #B4B9C2;
+  --ink-muted: #848A96;
+  --border: #262A30;
+  --border-strong: #343A42;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
