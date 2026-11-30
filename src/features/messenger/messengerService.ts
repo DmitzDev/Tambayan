@@ -28,7 +28,7 @@ export function subscribeChatMessages(
           id: docSnap.id,
           senderId: d.senderId || '',
           senderName: d.senderName || 'Member',
-          senderAvatar: d.senderAvatar || '/images/app_icon.webp',
+          senderAvatar: d.senderAvatar || '/images/logo.webp',
           text: d.text || '',
           createdAt: d.createdAt || Date.now(),
         };
@@ -47,7 +47,7 @@ export async function sendChatMessage(
   await addDoc(collection(db, 'chat_rooms', roomId, 'messages'), {
     senderId: profile.uid,
     senderName: profile.displayName,
-    senderAvatar: profile.avatar || '/images/app_icon.webp',
+    senderAvatar: profile.avatar || '/images/logo.webp',
     text: text.trim(),
     createdAt: Date.now(),
   });

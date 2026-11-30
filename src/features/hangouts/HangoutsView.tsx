@@ -189,7 +189,7 @@ export const HangoutsView: React.FC<HangoutsViewProps> = ({
                 </div>
                 <label className="chip" style={{ cursor: 'pointer', alignSelf: 'flex-start' }}>
                   <ImageIcon size={15} color="var(--teal-ink)" />
-                  <span>{bannerWebP ? 'Cover ready (.webp)' : 'Upload Room Cover (.webp)'}</span>
+                  <span>{bannerWebP ? 'Cover ready' : 'Upload Room Cover'}</span>
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleBannerPick} />
                 </label>
               </div>

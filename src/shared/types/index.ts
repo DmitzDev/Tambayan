@@ -50,13 +50,27 @@ export interface Post {
   comments: CommentItem[];
 }
 
+export interface StoryReply {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar: string;
+  text: string;
+  createdAt: number;
+}
+
 export interface Story {
   id: string;
   authorId: string;
   authorName: string;
   authorAvatar: string;
-  imageWebP: string;
+  type: 'photo' | 'text';
+  imageWebP?: string | null;
   caption?: string;
+  bgColor?: string;
+  viewedBy: string[];
+  reactions: Record<string, string>; // uid -> emoji
+  replies: StoryReply[];
   createdAt: number;
 }
 
@@ -92,13 +106,22 @@ export interface ChatMessage {
   createdAt: number;
 }
 
+export type NotificationType =
+  | 'connect'
+  | 'reaction'
+  | 'comment'
+  | 'story_reaction'
+  | 'story_reply';
+
 export interface NotificationItem {
   id: string;
-  type: 'mention' | 'comment' | 'post';
-  authorName: string;
-  authorAvatar: string;
-  timeAgo: string;
-  content: string;
+  type: NotificationType;
+  actorId: string;
+  actorName: string;
+  actorAvatar: string;
+  message: string;
+  snippet?: string;
   previewImage?: string;
+  createdAt: number;
   read: boolean;
 }

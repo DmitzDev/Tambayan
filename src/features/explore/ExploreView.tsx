@@ -269,7 +269,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </div>
                 <label className="chip" style={{ cursor: 'pointer', alignSelf: 'flex-start' }}>
                   <ImageIcon size={15} color="var(--teal-ink)" />
-                  <span>{bannerWebP ? 'Banner ready (.webp)' : 'Upload Group Banner (.webp)'}</span>
+                  <span>{bannerWebP ? 'Banner ready' : 'Upload Group Banner'}</span>
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleBannerPick} />
                 </label>
               </div>

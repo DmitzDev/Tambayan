@@ -13,7 +13,6 @@ import {
   Story,
   UserProfileDoc,
 } from '../shared/types';
-import { formatRelativeTime } from '../shared/utils/timeUtils';
 import { Navbar } from '../shared/components/Navbar';
 import { Sidebar } from '../shared/components/Sidebar';
 import { RightPanel } from '../shared/components/RightPanel';
@@ -44,6 +43,12 @@ import {
 import { HangoutsView } from '../features/hangouts/HangoutsView';
 import { MessengerDock } from '../features/messenger/MessengerDock';
 import { NotificationsView } from '../features/notifications/NotificationsView';
+import {
+  markAllNotificationsRead,
+  markNotificationRead,
+  sendUserNotification,
+  subscribeUserNotifications,
+} from '../features/notifications/notificationsService';
 import { toggleSavedPost } from '../features/profile/profileService';
 import { ProfileView } from '../features/profile/ProfileView';
 
@@ -56,9 +61,9 @@ export const App: React.FC = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const [currentTab, setCurrentTab] = useState<NavTab>('feed');
+  const [viewedUserUid, setViewedUserUid] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [readNotifIds, setReadNotifIds] = useState<Record<string, boolean>>({});
 
   // 100% Live Firestore State (Zero Mock Data)
   const [posts, setPosts] = useState<Post[]>([]);
@@ -66,6 +71,7 @@ export const App: React.FC = () => {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [hangouts, setHangouts] = useState<HangoutRoom[]>([]);
   const [directoryUsers, setDirectoryUsers] = useState<UserProfileDoc[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
     const unsubs = [
@@ -78,44 +84,17 @@ export const App: React.FC = () => {
     return () => unsubs.forEach((u) => u());
   }, []);
 
-  // Derive real-time notifications from live posts & comments
-  const liveNotifications = useMemo<NotificationItem[]>(() => {
-    const items: NotificationItem[] = [];
-    posts.forEach((p) => {
-      p.comments.forEach((c) => {
-        if (!profile || c.authorId !== profile.uid) {
-          const id = `c_${c.id}`;
-          items.push({
-            id,
-            type: 'comment',
-            authorName: c.authorName,
-            authorAvatar: c.authorAvatar,
-            timeAgo: formatRelativeTime(c.createdAt),
-            content: c.content,
-            previewImage: p.imageWebP || undefined,
-            read: !!readNotifIds[id],
-          });
-        }
-      });
+  // Subscribe to current user's real-time Firestore notifications
+  useEffect(() => {
+    if (!profile?.uid) {
+      setNotifications([]);
+      return;
+    }
+    const unsub = subscribeUserNotifications(profile.uid, setNotifications);
+    return () => unsub();
+  }, [profile?.uid]);
 
-      if (!profile || p.authorId !== profile.uid) {
-        const id = `p_${p.id}`;
-        items.push({
-          id,
-          type: p.content.includes('@') ? 'mention' : 'post',
-          authorName: p.authorName,
-          authorAvatar: p.authorAvatar,
-          timeAgo: formatRelativeTime(p.createdAt),
-          content: p.content.length > 90 ? `${p.content.slice(0, 90)}...` : p.content,
-          previewImage: p.imageWebP || undefined,
-          read: !!readNotifIds[id],
-        });
-      }
-    });
-    return items.slice(0, 20);
-  }, [posts, profile, readNotifIds]);
-
-  const unreadCount = liveNotifications.filter((n) => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const filteredPosts = useMemo(() => {
     if (!searchQuery.trim()) return posts;
@@ -128,12 +107,15 @@ export const App: React.FC = () => {
     );
   }, [posts, searchQuery]);
 
-  const handleMarkAllRead = () => {
-    const next: Record<string, boolean> = { ...readNotifIds };
-    liveNotifications.forEach((n) => {
-      next[n.id] = true;
-    });
-    setReadNotifIds(next);
+  const handleMarkAllRead = async () => {
+    if (!profile) return;
+    const unreadIds = notifications.filter((n) => !n.read).map((n) => n.id);
+    await markAllNotificationsRead(profile.uid, unreadIds);
+  };
+
+  const handleMarkOneRead = async (notifId: string) => {
+    if (!profile) return;
+    await markNotificationRead(profile.uid, notifId);
   };
 
   const handleCreatePost = async (
@@ -154,7 +136,16 @@ export const App: React.FC = () => {
       setIsAuthModalOpen(true);
       return;
     }
+    const isRemoving = post.userReactions[profile.uid] === type;
     await togglePostReaction(postId, profile.uid, type, post);
+    if (!isRemoving) {
+      sendUserNotification(post.authorId, profile, {
+        type: 'reaction',
+        message: `reacted (${type}) to your post`,
+        snippet: post.content.slice(0, 80),
+        previewImage: post.imageWebP,
+      }).catch(() => {});
+    }
   };
 
   const handleAddComment = async (postId: string, text: string, parentId?: string | null) => {
@@ -164,6 +155,14 @@ export const App: React.FC = () => {
     }
     const target = posts.find((p) => p.id === postId);
     await addPostComment(postId, profile, text, target?.comments || [], parentId);
+    if (target) {
+      sendUserNotification(target.authorId, profile, {
+        type: 'comment',
+        message: 'commented on your post',
+        snippet: text.slice(0, 90),
+        previewImage: target.imageWebP,
+      }).catch(() => {});
+    }
   };
 
   const handleToggleSavePost = async (postId: string) => {
@@ -195,6 +194,12 @@ export const App: React.FC = () => {
     }
     const isConnected = profile.connectedUserIds.includes(targetUid);
     await toggleConnectUser(profile.uid, targetUid, isConnected);
+    if (!isConnected) {
+      sendUserNotification(targetUid, profile, {
+        type: 'connect',
+        message: 'connected with you on Tambayan',
+      }).catch(() => {});
+    }
   };
 
   const handleToggleJoinHangout = async (room: HangoutRoom) => {
@@ -240,7 +245,29 @@ export const App: React.FC = () => {
     );
   }
 
+  const handleTabChange = (tab: NavTab) => {
+    setViewedUserUid(null);
+    setCurrentTab(tab);
+  };
+
+  const handleSelectUserFromSearch = (user: UserProfileDoc) => {
+    if (profile && user.uid === profile.uid) {
+      setViewedUserUid(null);
+    } else {
+      setViewedUserUid(user.uid);
+    }
+    setCurrentTab('profile');
+  };
+
+  const viewedProfile = viewedUserUid
+    ? directoryUsers.find((u) => u.uid === viewedUserUid) || null
+    : profile;
+  const isViewingOwnProfile = !viewedUserUid || (!!profile && viewedUserUid === profile.uid);
+
   const userPosts = profile ? posts.filter((p) => p.authorId === profile.uid) : [];
+  const displayedProfilePosts = viewedProfile
+    ? posts.filter((p) => p.authorId === viewedProfile.uid)
+    : [];
   const savedPosts = profile
     ? posts.filter((p) => profile.savedPostIds.includes(p.id))
     : [];
@@ -248,11 +275,16 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       <Navbar
-        setCurrentTab={setCurrentTab}
+        setCurrentTab={handleTabChange}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onOpenCreatePost={() => (profile ? setIsCreateModalOpen(true) : setIsAuthModalOpen(true))}
         profile={profile}
+        directoryUsers={directoryUsers}
+        communities={communities}
+        posts={posts}
+        onSelectUser={handleSelectUserFromSearch}
+        onSelectOwnProfile={() => handleTabChange('profile')}
         onSignOut={handleSignOut}
         onOpenAuth={() => setIsGuestMode(false)}
         isDark={isDark}
@@ -263,11 +295,8 @@ export const App: React.FC = () => {
       <main className="main-grid">
         <Sidebar
           currentTab={currentTab}
-          setCurrentTab={setCurrentTab}
-          profile={profile}
-          postsCount={userPosts.length}
+          setCurrentTab={handleTabChange}
           unreadCount={unreadCount}
-          onOpenAuth={() => setIsAuthModalOpen(true)}
         />
 
         <section style={{ minWidth: 0 }}>
@@ -309,19 +338,37 @@ export const App: React.FC = () => {
 
           {currentTab === 'notifications' && (
             <NotificationsView
-              notifications={liveNotifications}
+              notifications={notifications}
+              profile={profile}
               onMarkAllRead={handleMarkAllRead}
-              onOpenFeed={() => setCurrentTab('feed')}
+              onMarkOneRead={handleMarkOneRead}
+              onViewProfile={(uid) => {
+                setViewedUserUid(uid);
+                setCurrentTab('profile');
+              }}
+              onToggleConnect={handleToggleConnectUser}
+              onOpenFeed={() => handleTabChange('feed')}
+              onOpenAuth={() => setIsAuthModalOpen(true)}
             />
           )}
 
           {(currentTab === 'profile' || currentTab === 'saved') && (
             <ProfileView
-              profile={profile}
-              userPosts={userPosts}
+              profile={viewedProfile}
+              isOwnProfile={isViewingOwnProfile}
+              isConnected={
+                !!profile &&
+                !!viewedProfile &&
+                profile.connectedUserIds.includes(viewedProfile.uid)
+              }
+              onToggleConnect={
+                viewedProfile ? () => handleToggleConnectUser(viewedProfile.uid) : undefined
+              }
+              onBackToFeed={() => handleTabChange('feed')}
+              userPosts={displayedProfilePosts}
               savedPosts={savedPosts}
               communities={communities}
-              initialTab={currentTab === 'saved' ? 'saved' : 'posts'}
+              initialTab={currentTab === 'saved' && isViewingOwnProfile ? 'saved' : 'posts'}
               onToggleSavePost={handleToggleSavePost}
               onOpenAuth={() => setIsAuthModalOpen(true)}
             />
@@ -329,6 +376,8 @@ export const App: React.FC = () => {
         </section>
 
         <RightPanel
+          profile={profile}
+          postsCount={userPosts.length}
           posts={posts}
           hangouts={hangouts}
           currentUid={profile?.uid}
@@ -338,7 +387,9 @@ export const App: React.FC = () => {
             setSelectedTag(tag);
             if (tag && currentTab !== 'feed') setCurrentTab('feed');
           }}
-          onOpenHangoutsTab={() => setCurrentTab('hangouts')}
+          onOpenHangoutsTab={() => handleTabChange('hangouts')}
+          onOpenProfile={() => handleTabChange('profile')}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
         />
       </main>
 

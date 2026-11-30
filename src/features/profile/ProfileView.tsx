@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   Bookmark,
   Camera,
+  Check,
   Edit3,
   Grid,
   Heart,
   MapPin,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -18,6 +21,10 @@ import { updateUserProfileDoc } from './profileService';
 
 interface ProfileViewProps {
   profile: UserProfileDoc | null;
+  isOwnProfile?: boolean;
+  isConnected?: boolean;
+  onToggleConnect?: () => void;
+  onBackToFeed?: () => void;
   userPosts: Post[];
   savedPosts: Post[];
   communities: Community[];
@@ -28,6 +35,10 @@ interface ProfileViewProps {
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
+  isOwnProfile = true,
+  isConnected = false,
+  onToggleConnect,
+  onBackToFeed,
   userPosts,
   savedPosts,
   communities,
@@ -135,34 +146,54 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   return (
     <div className="center-col">
+      {!isOwnProfile && onBackToFeed && (
+        <button
+          type="button"
+          className="chip"
+          onClick={onBackToFeed}
+          style={{ alignSelf: 'flex-start' }}
+        >
+          <ArrowLeft size={14} /> Back to News Feed
+        </button>
+      )}
+
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ position: 'relative' }}>
-          <img
-            src={profile.coverImage || '/images/cover_profile.webp'}
-            alt="Profile cover"
-            className="profile-cover"
-          />
-          <label
-            className="chip"
-            style={{
-              position: 'absolute',
-              bottom: '12px',
-              right: '12px',
-              cursor: 'pointer',
-              background: 'var(--surface-overlay)',
-            }}
-            title="Change cover photo"
-          >
-            <Camera size={13} color="var(--coral)" />
-            <span>{isUploadingPhoto ? 'Uploading...' : 'Change Cover'}</span>
-            <input
-              type="file"
-              accept="image/*"
-              style={{ display: 'none' }}
-              onChange={handleCoverChange}
-              disabled={isUploadingPhoto}
+          {profile.coverImage ? (
+            <img
+              src={profile.coverImage}
+              alt="Profile cover"
+              className="profile-cover"
             />
-          </label>
+          ) : (
+            <div
+              className="profile-cover"
+              style={{ background: 'var(--teal)' }}
+            />
+          )}
+          {isOwnProfile && (
+            <label
+              className="chip"
+              style={{
+                position: 'absolute',
+                bottom: '12px',
+                right: '12px',
+                cursor: 'pointer',
+                background: 'var(--surface-overlay)',
+              }}
+              title="Change cover photo"
+            >
+              <Camera size={13} color="var(--coral)" />
+              <span>{isUploadingPhoto ? 'Uploading...' : 'Change Cover'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleCoverChange}
+                disabled={isUploadingPhoto}
+              />
+            </label>
+          )}
         </div>
 
         <div className="profile-body">
@@ -170,25 +201,47 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="profile-top-row">
             <div className="profile-avatar-wrap">
               <img src={profile.avatar} alt={profile.displayName} className="profile-avatar" />
-              <label className="profile-avatar-edit" title="Update profile picture (.webp)">
-                <Camera size={14} />
-                <input
-                  type="file"
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  onChange={handleAvatarChange}
-                  disabled={isUploadingPhoto}
-                />
-              </label>
+              {isOwnProfile && (
+                <label className="profile-avatar-edit" title="Update profile picture">
+                  <Camera size={14} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={handleAvatarChange}
+                    disabled={isUploadingPhoto}
+                  />
+                </label>
+              )}
             </div>
 
-            <button
-              type="button"
-              className="btn btn-coral btn-sm"
-              onClick={() => setIsEditing(true)}
-            >
-              <Edit3 size={14} /> Edit Profile
-            </button>
+            {isOwnProfile ? (
+              <button
+                type="button"
+                className="btn btn-coral btn-sm"
+                onClick={() => setIsEditing(true)}
+              >
+                <Edit3 size={14} /> Edit Profile
+              </button>
+            ) : (
+              onToggleConnect && (
+                <button
+                  type="button"
+                  className={`btn btn-sm ${isConnected ? 'btn-teal-outline' : 'btn-coral'}`}
+                  onClick={onToggleConnect}
+                >
+                  {isConnected ? (
+                    <>
+                      <Check size={14} /> Connected
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus size={14} /> Connect
+                    </>
+                  )}
+                </button>
+              )
+            )}
           </div>
 
           <div>
@@ -232,21 +285,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           className={`chip ${activeTab === 'posts' ? 'active' : ''}`}
           onClick={() => setActiveTab('posts')}
         >
-          <Grid size={14} /> My Posts ({userPosts.length})
+          <Grid size={14} /> {isOwnProfile ? 'My Posts' : 'Posts'} ({userPosts.length})
         </button>
-        <button
-          type="button"
-          className={`chip ${activeTab === 'saved' ? 'active' : ''}`}
-          onClick={() => setActiveTab('saved')}
-        >
-          <Bookmark size={14} /> Saved ({savedPosts.length})
-        </button>
+        {isOwnProfile && (
+          <button
+            type="button"
+            className={`chip ${activeTab === 'saved' ? 'active' : ''}`}
+            onClick={() => setActiveTab('saved')}
+          >
+            <Bookmark size={14} /> Saved ({savedPosts.length})
+          </button>
+        )}
         <button
           type="button"
           className={`chip ${activeTab === 'groups' ? 'active' : ''}`}
           onClick={() => setActiveTab('groups')}
         >
-          <Users size={14} /> My Groups ({myGroups.length})
+          <Users size={14} /> {isOwnProfile ? 'My Groups' : 'Groups'} ({myGroups.length})
         </button>
       </div>
 

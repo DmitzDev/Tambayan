@@ -60,7 +60,7 @@ export const LandingAuthView: React.FC<LandingAuthViewProps> = ({
       <header className="auth-topbar">
         <div className="brand-btn" style={{ cursor: 'default' }}>
           <div className="brand-mark">
-            <img src="/images/app_icon.webp" alt="Tambayan" />
+            <img src="/images/logo.webp" alt="Tambayan" />
           </div>
           <div>
             <span className="brand-wordmark">Tambayan</span>
@@ -166,28 +166,28 @@ export const LandingAuthView: React.FC<LandingAuthViewProps> = ({
           >
             {mode === 'signup' && (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <img
-                    src={avatarWebP || '/images/app_icon.webp'}
-                    alt="Profile preview"
-                    className="avatar-lg"
-                    style={{ width: '56px', height: '56px' }}
-                  />
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <label className="chip" style={{ cursor: 'pointer', alignSelf: 'flex-start' }}>
-                      <Camera size={14} color="var(--coral)" />
-                      <span>{avatarWebP ? 'Change Profile Photo' : 'Upload Profile Photo'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        style={{ display: 'none' }}
-                        onChange={handleAvatarPick}
-                      />
-                    </label>
-                    <span style={{ fontSize: '11px', color: 'var(--ink-muted)' }}>
-                      Optional • Automatically compressed to .webp
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
+                  <label
+                    className="profile-avatar-wrap"
+                    style={{ cursor: 'pointer', display: 'inline-block' }}
+                    title="Click to upload profile picture"
+                  >
+                    <img
+                      src={avatarWebP || '/images/logo.webp'}
+                      alt="Profile picture"
+                      className="avatar-lg"
+                      style={{ width: '80px', height: '80px' }}
+                    />
+                    <span className="profile-avatar-edit">
+                      <Camera size={14} />
                     </span>
-                  </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={handleAvatarPick}
+                    />
+                  </label>
                 </div>
 
                 <div className="field-group">

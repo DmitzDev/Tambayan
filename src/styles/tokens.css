@@ -1,37 +1,37 @@
 /* ==========================================================================
-   TAMBAYAN DESIGN TOKENS — STRICT 4-COLOR PALETTE
-   1. Terracotta Coral (Primary Brand)
-   2. Petrol Teal (Secondary Accent)
-   3. Neutral Canvas & Surface
-   4. Ink & Hairline Borders
+   TAMBAYAN DESIGN TOKENS — STRICT 4-COLOR PALETTE (BRAND BLUE & WHITE)
+   1. Brand Royal Blue (Primary — from logo.webp)
+   2. Deep Navy (Secondary Accent)
+   3. Crisp White & Cool Ice Surfaces
+   4. Deep Ink & Hairline Borders
    ========================================================================== */
 
 :root {
-  /* 1. Primary Brand — Terracotta Coral */
-  --coral: #FC7847;
-  --coral-hover: #E35D2B;
-  --coral-tint: rgba(252, 120, 71, 0.12);
-  --coral-ring: rgba(252, 120, 71, 0.25);
+  /* 1. Primary Brand — Royal Blue */
+  --coral: #1B4FD8;
+  --coral-hover: #153EB0;
+  --coral-tint: rgba(27, 79, 216, 0.1);
+  --coral-ring: rgba(27, 79, 216, 0.24);
 
-  /* 2. Secondary Accent — Petrol Teal */
-  --teal: #15616C;
-  --teal-hover: #0E4850;
-  --teal-tint: rgba(21, 97, 108, 0.1);
-  --teal-ink: #15616C;
+  /* 2. Secondary Accent — Deep Navy */
+  --teal: #102A63;
+  --teal-hover: #0B1E47;
+  --teal-tint: rgba(16, 42, 99, 0.08);
+  --teal-ink: #153EB0;
 
-  /* 3. Neutral Canvas & Surfaces (Light) */
-  --canvas: #F6F4F0;
+  /* 3. Neutral Canvas & Surfaces (Light — White & Cool Ice) */
+  --canvas: #F4F6FA;
   --surface: #FFFFFF;
-  --surface-subtle: #EDEAE4;
+  --surface-subtle: #E9EEF6;
   --surface-overlay: rgba(255, 255, 255, 0.94);
 
   /* 4. Ink & Hairline Borders (Light) */
-  --ink: #1A1B1E;
-  --ink-secondary: #4E525A;
-  --ink-muted: #6E737D;
+  --ink: #111827;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
   --ink-on-accent: #FFFFFF;
-  --border: #E5E2DC;
-  --border-strong: #D4D0C8;
+  --border: #DCE3EE;
+  --border-strong: #C5D0E2;
 
   /* Typography */
   --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -53,9 +53,9 @@
   --radius-full: 9999px;
 
   /* Crisp Elevation */
-  --shadow-xs: 0 1px 2px rgba(26, 27, 30, 0.05);
-  --shadow-sm: 0 2px 6px rgba(26, 27, 30, 0.06);
-  --shadow-md: 0 8px 24px rgba(26, 27, 30, 0.1);
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.07);
+  --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.12);
 
   /* Layout */
   --navbar-height: 60px;
@@ -63,22 +63,28 @@
 }
 
 [data-theme='dark'] {
-  --coral-tint: rgba(252, 120, 71, 0.16);
-  --teal-tint: rgba(75, 179, 194, 0.16);
-  --teal-ink: #5BC4D4;
+  --coral: #3B72FF;
+  --coral-hover: #255CEB;
+  --coral-tint: rgba(59, 114, 255, 0.16);
+  --coral-ring: rgba(59, 114, 255, 0.3);
 
-  --canvas: #111315;
-  --surface: #181B1F;
-  --surface-subtle: #20242A;
-  --surface-overlay: rgba(24, 27, 31, 0.94);
+  --teal: #1B4FD8;
+  --teal-hover: #153EB0;
+  --teal-tint: rgba(96, 148, 255, 0.15);
+  --teal-ink: #7AA7FF;
 
-  --ink: #ECEEF2;
-  --ink-secondary: #B4B9C2;
-  --ink-muted: #848A96;
-  --border: #262A30;
-  --border-strong: #343A42;
+  --canvas: #0D1117;
+  --surface: #161B22;
+  --surface-subtle: #1E2530;
+  --surface-overlay: rgba(22, 27, 34, 0.94);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --ink: #F3F6FA;
+  --ink-secondary: #B1BAC4;
+  --ink-muted: #8B949E;
+  --border: #252E3C;
+  --border-strong: #344155;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.6);
 }

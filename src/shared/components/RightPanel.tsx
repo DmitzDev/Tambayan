@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import { Flame, TrendingUp, Check } from 'lucide-react';
-import { HangoutRoom, Post } from '../types';
+import { HangoutRoom, Post, UserProfileDoc } from '../types';
 
 interface RightPanelProps {
+  profile: UserProfileDoc | null;
+  postsCount: number;
   posts: Post[];
   hangouts: HangoutRoom[];
   currentUid?: string;
@@ -10,9 +12,13 @@ interface RightPanelProps {
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
   onOpenHangoutsTab: () => void;
+  onOpenProfile: () => void;
+  onOpenAuth: () => void;
 }
 
 export const RightPanel: React.FC<RightPanelProps> = ({
+  profile,
+  postsCount,
   posts,
   hangouts,
   currentUid,
@@ -20,6 +26,8 @@ export const RightPanel: React.FC<RightPanelProps> = ({
   selectedTag,
   onSelectTag,
   onOpenHangoutsTab,
+  onOpenProfile,
+  onOpenAuth,
 }) => {
   // Compute real trending tags from live Firestore posts (zero mock data)
   const trendingTags = useMemo(() => {
@@ -40,6 +48,58 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 
   return (
     <aside className="right-col">
+      {/* User Profile Summary Card (Top of Right Panel) */}
+      <div className="card sidebar-user-card">
+        <button
+          type="button"
+          onClick={() => (profile ? onOpenProfile() : onOpenAuth())}
+          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}
+        >
+          <img
+            src={profile?.avatar || '/images/logo.webp'}
+            alt={profile?.displayName || 'Guest'}
+            className="avatar-lg"
+          />
+          <div>
+            <h4 style={{ fontSize: '16px' }}>{profile?.displayName || 'Guest Visitor'}</h4>
+            <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+              {profile ? profile.handle : 'Sign in to join Tambayan'}
+            </span>
+          </div>
+        </button>
+
+        {profile?.location && (
+          <p style={{ fontSize: '12px', color: 'var(--ink-secondary)' }}>
+            {profile.location}
+          </p>
+        )}
+
+        {profile ? (
+          <div className="stats-row">
+            <div className="stat-cell">
+              <span className="stat-val">{postsCount}</span>
+              <span className="stat-lbl">Posts</span>
+            </div>
+            <div className="stat-cell">
+              <span className="stat-val">{profile.connectedUserIds.length}</span>
+              <span className="stat-lbl">Connections</span>
+            </div>
+            <div className="stat-cell">
+              <span className="stat-val">{profile.joinedCommunityIds.length}</span>
+              <span className="stat-lbl">Groups</span>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-coral btn-sm btn-full"
+            onClick={onOpenAuth}
+          >
+            Sign In / Join
+          </button>
+        )}
+      </div>
+
       {/* Live Hangouts Widget */}
       <div className="card">
         <div className="widget-header">
@@ -77,7 +137,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                   }}
                 >
                   <img
-                    src={room.bannerWebP || '/images/hangout_daily.webp'}
+                    src={room.bannerWebP || '/images/logo.webp'}
                     alt={room.title}
                     style={{
                       width: '40px',

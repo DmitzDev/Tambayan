@@ -32,8 +32,8 @@ export async function ensureUserProfileDoc(
       email: data.email || email,
       displayName: data.displayName || displayName || 'Tambayan Member',
       handle: data.handle || buildHandle(displayName, uid),
-      avatar: data.avatar || avatar || '/images/app_icon.webp',
-      coverImage: data.coverImage || '/images/cover_profile.webp',
+      avatar: data.avatar || avatar || '/images/logo.webp',
+      coverImage: data.coverImage || '',
       bio: data.bio || '',
       location: data.location || '',
       savedPostIds: data.savedPostIds || [],
@@ -48,8 +48,8 @@ export async function ensureUserProfileDoc(
     email,
     displayName: displayName || 'Tambayan Member',
     handle: buildHandle(displayName || 'member', uid),
-    avatar: avatar || '/images/app_icon.webp',
-    coverImage: '/images/cover_profile.webp',
+    avatar: avatar || '/images/logo.webp',
+    coverImage: '',
     bio: '',
     location: '',
     savedPostIds: [],
@@ -83,13 +83,13 @@ export async function registerWithEmail(
   const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
   await updateProfile(cred.user, {
     displayName: cleanName,
-    photoURL: '/images/app_icon.webp',
+    photoURL: '/images/logo.webp',
   });
   await ensureUserProfileDoc(
     cred.user.uid,
     email.trim(),
     cleanName,
-    avatarWebP || '/images/app_icon.webp'
+    avatarWebP || '/images/logo.webp'
   );
   return cred.user;
 }

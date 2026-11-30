@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -17,6 +18,7 @@ import {
   PostPrivacy,
   ReactionType,
   Story,
+  StoryReply,
   UserProfileDoc,
 } from '../../shared/types';
 
@@ -31,7 +33,7 @@ export function subscribePosts(callback: (posts: Post[]) => void): Unsubscribe {
           id: docSnap.id,
           authorId: d.authorId || '',
           authorName: d.authorName || 'Tambayan Member',
-          authorAvatar: d.authorAvatar || '/images/app_icon.webp',
+          authorAvatar: d.authorAvatar || '/images/logo.webp',
           content: d.content || '',
           imageWebP: d.imageWebP || null,
           privacy: d.privacy || 'Public',
@@ -65,7 +67,7 @@ export async function createPost(
   const docRef = await addDoc(collection(db, 'posts'), {
     authorId: profile.uid,
     authorName: profile.displayName,
-    authorAvatar: profile.avatar || '/images/app_icon.webp',
+    authorAvatar: profile.avatar || '/images/logo.webp',
     content,
     imageWebP: imageWebP || null,
     privacy,
@@ -120,7 +122,7 @@ export async function addPostComment(
     id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     authorId: profile.uid,
     authorName: profile.displayName,
-    authorAvatar: profile.avatar || '/images/app_icon.webp',
+    authorAvatar: profile.avatar || '/images/logo.webp',
     content,
     createdAt: Date.now(),
     parentId: parentId || null,
@@ -132,7 +134,7 @@ export async function addPostComment(
 }
 
 export function subscribeStories(callback: (stories: Story[]) => void): Unsubscribe {
-  const q = query(collection(db, 'stories'), orderBy('createdAt', 'desc'), limit(20));
+  const q = query(collection(db, 'stories'), orderBy('createdAt', 'desc'), limit(40));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -143,11 +145,16 @@ export function subscribeStories(callback: (stories: Story[]) => void): Unsubscr
         if (d.createdAt && d.createdAt > cutoff) {
           stories.push({
             id: docSnap.id,
-            authorId: d.authorId,
-            authorName: d.authorName,
-            authorAvatar: d.authorAvatar || '/images/app_icon.webp',
-            imageWebP: d.imageWebP,
+            authorId: d.authorId || '',
+            authorName: d.authorName || 'Tambayan Member',
+            authorAvatar: d.authorAvatar || '/images/logo.webp',
+            type: d.type || (d.imageWebP ? 'photo' : 'text'),
+            imageWebP: d.imageWebP || null,
             caption: d.caption || '',
+            bgColor: d.bgColor || '#1B4FD8',
+            viewedBy: d.viewedBy || [],
+            reactions: d.reactions || {},
+            replies: d.replies || [],
             createdAt: d.createdAt,
           });
         }
@@ -160,16 +167,71 @@ export function subscribeStories(callback: (stories: Story[]) => void): Unsubscr
 
 export async function createStory(
   profile: UserProfileDoc,
-  imageWebP: string,
-  caption = ''
+  payload: {
+    type: 'photo' | 'text';
+    imageWebP?: string | null;
+    caption?: string;
+    bgColor?: string;
+  }
 ): Promise<string> {
   const docRef = await addDoc(collection(db, 'stories'), {
     authorId: profile.uid,
     authorName: profile.displayName,
-    authorAvatar: profile.avatar || '/images/app_icon.webp',
-    imageWebP,
-    caption,
+    authorAvatar: profile.avatar || '/images/logo.webp',
+    type: payload.type,
+    imageWebP: payload.imageWebP || null,
+    caption: (payload.caption || '').trim(),
+    bgColor: payload.bgColor || '#1B4FD8',
+    viewedBy: [profile.uid],
+    reactions: {},
+    replies: [],
     createdAt: Date.now(),
   });
   return docRef.id;
+}
+
+export async function markStoryViewed(storyId: string, uid: string): Promise<void> {
+  await updateDoc(doc(db, 'stories', storyId), {
+    viewedBy: arrayUnion(uid),
+  });
+}
+
+export async function reactToStory(
+  storyId: string,
+  uid: string,
+  emoji: string,
+  currentReactions: Record<string, string>
+): Promise<void> {
+  const next = { ...currentReactions };
+  if (next[uid] === emoji) {
+    delete next[uid];
+  } else {
+    next[uid] = emoji;
+  }
+  await updateDoc(doc(db, 'stories', storyId), {
+    reactions: next,
+  });
+}
+
+export async function replyToStory(
+  storyId: string,
+  profile: UserProfileDoc,
+  text: string,
+  existingReplies: StoryReply[]
+): Promise<void> {
+  const newReply: StoryReply = {
+    id: `sr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    authorId: profile.uid,
+    authorName: profile.displayName,
+    authorAvatar: profile.avatar || '/images/logo.webp',
+    text: text.trim(),
+    createdAt: Date.now(),
+  };
+  await updateDoc(doc(db, 'stories', storyId), {
+    replies: [...existingReplies, newReply],
+  });
+}
+
+export async function deleteStory(storyId: string): Promise<void> {
+  await deleteDoc(doc(db, 'stories', storyId));
 }

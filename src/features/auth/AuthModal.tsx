@@ -55,9 +55,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <img
-              src="/images/app_icon.webp"
+              src="/images/logo.webp"
               alt="Tambayan"
-              style={{ width: '26px', height: '26px', borderRadius: '6px' }}
+              style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
             />
             <h3 style={{ fontSize: '17px' }}>
               {isRegister ? 'Create Tambayan Account' : 'Log in to Tambayan'}
@@ -74,16 +74,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
             {isRegister && (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <img
-                    src={avatarWebP || '/images/app_icon.webp'}
-                    alt="Avatar preview"
-                    className="avatar-lg"
-                    style={{ width: '52px', height: '52px' }}
-                  />
-                  <label className="chip" style={{ cursor: 'pointer' }}>
-                    <Camera size={14} color="var(--coral)" />
-                    <span>{avatarWebP ? 'Change Photo' : 'Add Profile Picture'}</span>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
+                  <label
+                    className="profile-avatar-wrap"
+                    style={{ cursor: 'pointer', display: 'inline-block' }}
+                    title="Click to upload profile picture"
+                  >
+                    <img
+                      src={avatarWebP || '/images/logo.webp'}
+                      alt="Profile picture"
+                      className="avatar-lg"
+                      style={{ width: '76px', height: '76px' }}
+                    />
+                    <span className="profile-avatar-edit">
+                      <Camera size={14} />
+                    </span>
                     <input
                       type="file"
                       accept="image/*"

@@ -61,7 +61,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         particleCount: 40,
         spread: 55,
         origin: { y: 0.65 },
-        colors: ['#FC7847', '#15616C'],
+        colors: ['#1B4FD8', '#102A63', '#FFFFFF'],
       });
     } finally {
       setIsSubmitting(false);
@@ -72,7 +72,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     <form className={isModal ? '' : 'card'} onSubmit={handleSubmit}>
       <div className="composer-top">
         <img
-          src={profile?.avatar || '/images/app_icon.webp'}
+          src={profile?.avatar || '/images/logo.webp'}
           alt={profile?.displayName || 'Guest'}
           className="avatar-md"
         />
@@ -108,7 +108,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         <div className="composer-tools">
           <label className="chip" style={{ cursor: 'pointer' }}>
             <ImageIcon size={15} color="var(--teal-ink)" />
-            <span>{isProcessing ? 'Converting...' : 'Photo (.webp)'}</span>
+            <span>{isProcessing ? 'Uploading...' : 'Photo'}</span>
             <input
               type="file"
               accept="image/*"

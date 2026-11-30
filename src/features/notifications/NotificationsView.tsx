@@ -1,25 +1,52 @@
 import React, { useState } from 'react';
-import { Bell, CheckCheck, MessageSquare } from 'lucide-react';
-import { NotificationItem } from '../../shared/types';
+import { Bell, Check, CheckCheck, MessageSquare, User, UserPlus } from 'lucide-react';
+import { NotificationItem, UserProfileDoc } from '../../shared/types';
+import { formatRelativeTime } from '../../shared/utils/timeUtils';
 import { EmptyState } from '../../shared/components/EmptyState';
 
 interface NotificationsViewProps {
   notifications: NotificationItem[];
+  profile: UserProfileDoc | null;
   onMarkAllRead: () => void;
+  onMarkOneRead: (id: string) => void;
+  onViewProfile: (uid: string) => void;
+  onToggleConnect: (uid: string) => void;
   onOpenFeed: () => void;
+  onOpenAuth: () => void;
 }
 
 export const NotificationsView: React.FC<NotificationsViewProps> = ({
   notifications,
+  profile,
   onMarkAllRead,
+  onMarkOneRead,
+  onViewProfile,
+  onToggleConnect,
   onOpenFeed,
+  onOpenAuth,
 }) => {
-  const [filter, setFilter] = useState<'all' | 'mentions'>('all');
+  const [filter, setFilter] = useState<'all' | 'connections' | 'interactions'>('all');
 
-  const visible =
-    filter === 'mentions'
-      ? notifications.filter((n) => n.type === 'mention')
-      : notifications;
+  if (!profile) {
+    return (
+      <EmptyState
+        icon={<Bell size={22} />}
+        title="Sign in to view your notifications"
+        description="See real-time alerts when people connect with you, react to your posts, or reply to your stories."
+        action={
+          <button type="button" className="btn btn-coral btn-sm" onClick={onOpenAuth}>
+            Sign In
+          </button>
+        }
+      />
+    );
+  }
+
+  const visible = notifications.filter((n) => {
+    if (filter === 'connections') return n.type === 'connect';
+    if (filter === 'interactions') return n.type !== 'connect';
+    return true;
+  });
 
   return (
     <div className="center-col">
@@ -33,20 +60,27 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             className={`chip ${filter === 'all' ? 'active' : ''}`}
             onClick={() => setFilter('all')}
           >
-            All Activity ({notifications.length})
+            All ({notifications.length})
           </button>
           <button
             type="button"
-            className={`chip ${filter === 'mentions' ? 'active' : ''}`}
-            onClick={() => setFilter('mentions')}
+            className={`chip ${filter === 'connections' ? 'active' : ''}`}
+            onClick={() => setFilter('connections')}
           >
-            @ Mentions
+            Connections
+          </button>
+          <button
+            type="button"
+            className={`chip ${filter === 'interactions' ? 'active' : ''}`}
+            onClick={() => setFilter('interactions')}
+          >
+            Reactions & Replies
           </button>
         </div>
 
@@ -71,37 +105,90 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
       {visible.length === 0 ? (
         <EmptyState
           icon={<Bell size={22} />}
-          title="You're all caught up"
-          description="Real-time replies, mentions, and new community posts will show up here as they happen."
+          title="No notifications yet"
+          description="When someone connects with you, reacts, or comments on your posts and stories, it will appear here in real time."
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {visible.map((item) => (
-            <div key={item.id} className={`notif-card ${!item.read ? 'unread' : ''}`}>
-              <img src={item.authorAvatar} alt={item.authorName} className="avatar-md" />
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                  <span style={{ fontSize: '14px' }}>
-                    <strong>{item.authorName}</strong>{' '}
-                    {item.type === 'mention'
-                      ? 'mentioned someone in a post'
-                      : item.type === 'comment'
-                      ? 'commented on a post'
-                      : 'shared a new post'}
-                  </span>
-                  <span style={{ fontSize: '11px', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
-                    {item.timeAgo}
-                  </span>
-                </div>
-                <p style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>"{item.content}"</p>
-                <div>
-                  <button type="button" className="btn btn-teal btn-sm" onClick={onOpenFeed}>
-                    <MessageSquare size={12} /> View in Feed
-                  </button>
+          {visible.map((item) => {
+            const isConnectedBack = profile.connectedUserIds.includes(item.actorId);
+            return (
+              <div
+                key={item.id}
+                className={`notif-card ${!item.read ? 'unread' : ''}`}
+                onClick={() => {
+                  if (!item.read) onMarkOneRead(item.id);
+                }}
+              >
+                <img src={item.actorAvatar} alt={item.actorName} className="avatar-md" />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                    <span style={{ fontSize: '14px' }}>
+                      <strong>{item.actorName}</strong> {item.message}
+                    </span>
+                    <span style={{ fontSize: '11px', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
+                      {formatRelativeTime(item.createdAt)}
+                    </span>
+                  </div>
+
+                  {item.snippet && (
+                    <p style={{ fontSize: '13px', color: 'var(--ink-secondary)' }}>
+                      "{item.snippet}"
+                    </p>
+                  )}
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '2px' }}>
+                    {item.type === 'connect' ? (
+                      <>
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${isConnectedBack ? 'btn-teal-outline' : 'btn-coral'}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!item.read) onMarkOneRead(item.id);
+                            onToggleConnect(item.actorId);
+                          }}
+                        >
+                          {isConnectedBack ? (
+                            <>
+                              <Check size={13} /> Connected
+                            </>
+                          ) : (
+                            <>
+                              <UserPlus size={13} /> Connect Back
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-subtle btn-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!item.read) onMarkOneRead(item.id);
+                            onViewProfile(item.actorId);
+                          }}
+                        >
+                          <User size={13} /> View Profile
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-teal btn-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!item.read) onMarkOneRead(item.id);
+                          onOpenFeed();
+                        }}
+                      >
+                        <MessageSquare size={12} /> View in Feed
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
